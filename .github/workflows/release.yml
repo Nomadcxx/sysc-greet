@@ -51,10 +51,12 @@ jobs:
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
           echo "TAG=$TAG" >> $GITHUB_OUTPUT
 
+      # -short skips the frame-time budgets, which flake on shared runners and
+      # would block the release. CI still enforces them before merge.
       - name: Vet and test
         run: |
           go vet -p 2 ./...
-          go test -count=1 -p 2 ./...
+          go test -short -count=1 -p 2 ./...
 
       - name: Build static binary
         run: |
