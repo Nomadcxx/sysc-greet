@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestMangoConfigIncludesSubmittedLogo(t *testing.T) {
+func TestMangoConfigDefaultsToSubmittedLogo(t *testing.T) {
 	config, err := loadASCIIConfig(filepath.Join("..", "..", "ascii_configs", "mango.conf"))
 	if err != nil {
 		t.Fatal(err)
@@ -18,8 +18,9 @@ func TestMangoConfigIncludesSubmittedLogo(t *testing.T) {
 	if got := len(config.ASCIIVariants); got != 13 {
 		t.Fatalf("Mango config has %d variants, want 13", got)
 	}
-	if !strings.Contains(config.ASCIIVariants[12], `\033[32m=`) {
-		t.Fatal("variant 13 does not contain the submitted Mango logo")
+	// The submitted logo (#129) is the default variant, shown first.
+	if !strings.Contains(config.ASCIIVariants[0], `\033[32m=`) {
+		t.Fatal("variant 1 is not the submitted Mango logo")
 	}
 }
 
