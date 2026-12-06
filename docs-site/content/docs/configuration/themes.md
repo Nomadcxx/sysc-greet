@@ -76,7 +76,46 @@ border_focus = "#e94560"
 
 All color fields are required. Use hex format (`#RRGGBB`).
 
+### Label colors
+
+The label of the focused field and the labels of the others are told apart by color, and by a `▸` in front of the focused one. sysc-greet derives both colors from the palette so that they are about 3:1 apart:
+
+- The unfocused label is `fg_muted`, dimmed toward `bg_base` but kept at least 3:1 above it. If `fg_primary` is further from the focused label than that, the unfocused label is `fg_primary`.
+- The focused label is `primary`. If neither choice above is 3:1 away from it, which happens when `primary` is under roughly 9:1 against `bg_base`, the focused label is a lighter tint of `primary`.
+
+To choose either color yourself, add it to `[colors]`. Both are optional, and the one you leave out is still derived:
+
+```toml
+label_focused = "#e94560"
+label_unfocused = "#6b6b80"
+```
+
 Example themes are provided in the repository at `examples/themes/`.
+
+### NixOS
+
+`/usr/share/sysc-greet/themes/` is a read-only link into the Nix store, so declare themes with the module's `themes` option. Each attribute is installed as `<attribute name>.toml` beside the bundled themes:
+
+```nix
+services.sysc-greet.themes.my-theme = {
+  name = "My Theme";
+  colors = {
+    bg_base = "#1a1a2e";
+    bg_active = "#2a2a3e";
+    primary = "#e94560";
+    secondary = "#0f3460";
+    accent = "#16213e";
+    warning = "#f59e0b";
+    danger = "#ef4444";
+    fg_primary = "#ffffff";
+    fg_secondary = "#cccccc";
+    fg_muted = "#888888";
+    border_focus = "#e94560";
+  };
+};
+```
+
+`name` defaults to the attribute name, and `label_focused` and `label_unfocused` may be left out. A missing color or a value that is not `#RRGGBB` fails the build, where a hand-written file with the same mistake is skipped without a message. To replace a bundled theme, use its file name as the attribute name, for example `themes.void`.
 
 ### Community Examples
 
