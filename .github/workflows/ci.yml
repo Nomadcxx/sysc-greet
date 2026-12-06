@@ -38,7 +38,8 @@ jobs:
         run: go build ./...
 
   # Builds the flake so a go.mod change that leaves vendorHash stale fails
-  # here instead of on users' NixOS rebuilds (#121, #138).
+  # here instead of on users' NixOS rebuilds (#121, #138), then evaluates the
+  # NixOS module, which the build never reaches.
   nix:
     runs-on: ubuntu-latest
     steps:
@@ -46,6 +47,8 @@ jobs:
       - uses: cachix/install-nix-action@v32
       - name: nix build
         run: nix build .#default --print-build-logs
+      - name: nix eval NixOS module
+        run: nix eval --impure --expr 'import ./nix/module-check.nix { }'
 
   verify:
     uses: Nomadcxx/.github/.github/workflows/go-verify.yml@cd88b2e0b04be9dee5a2becf3a4586b108dd9c11
