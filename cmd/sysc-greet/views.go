@@ -217,15 +217,15 @@ func (m model) renderReleaseNotesView(termWidth, termHeight int) string {
 
 	updates := []string{
 		"New:",
-		"  • Config ANSI headers use theme colors; experimental sysc-compositor art",
+		"  • A ▸ marks the focused field; label colors keep focus visible in every theme",
+		"  • Mango defaults to tohkunhao's ANSI logo; NixOS themes option",
+		"  • Experimental sysc-compositor greeter config and art",
+		"  • Config ANSI headers use theme colors",
 		"  • NFO, Braille Hairline, and ASCII borders; Minimal is the default",
-		"  • Removed the SESSIONS divider from bordered layouts",
 		"  • Backgrounds: Australian SLR, AK-47, and rotating statue/fighter models",
-		"  • Secondary: mirror effects; video suppresses them; screensaver wins",
 		"  • PAM authentication handles notices, OTPs, and password changes",
 		"  • Hyprland 0.55+ is supported again through an opt-in Lua greeter",
 		"  • Mango 0.18.2 config and release packages; six themes; shell theme following",
-		"  • CPU, RAM, and weather widgets",
 		"  • Faster effects, lower idle work, power menu and cache fixes, password redaction",
 		"",
 	}
