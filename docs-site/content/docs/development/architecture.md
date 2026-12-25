@@ -138,6 +138,8 @@ Each session is parsed for:
 - Exec command (from `Exec=` field)
 - Type (X11 or Wayland, based on path)
 
+A session is not listed when its file sets `Hidden=true` or `NoDisplay=true`, or when its `TryExec=` program is not installed or not executable. A `TryExec=` name without a path is looked up in the `PATH` of the greeter. When the greeter has no `PATH`, such a name is not checked.
+
 ### ASCII Config System
 
 Each session can have a `.conf` file in `/usr/share/sysc-greet/ascii_configs/`:
