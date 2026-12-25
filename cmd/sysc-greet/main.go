@@ -652,6 +652,17 @@ func selectTestSession(available []sessions.Session, name string) ([]sessions.Se
 	return available, &available[index], index
 }
 
+// selectCachedSession finds the last used session in the available ones. It
+// returns nil when that session is not offered anymore.
+func selectCachedSession(available []sessions.Session, cached sessions.Session) (*sessions.Session, int) {
+	for i, s := range available {
+		if s.Name == cached.Name && s.Type == cached.Type {
+			return &available[i], i
+		}
+	}
+	return nil, 0
+}
+
 func sessionCommand(execLine string) []string {
 	return strings.Fields(execLine)
 }
@@ -717,14 +728,7 @@ func initialModel(config Config, screensaverMode bool) model {
 		if err != nil && config.Debug {
 			logDebug(" Failed to load cached session: %v", err)
 		} else if cached != nil {
-			selectedSession = cached
-			// Find the index of the cached session
-			for i, s := range sess {
-				if s.Name == cached.Name && s.Type == cached.Type {
-					sessionIndex = i
-					break
-				}
-			}
+			selectedSession, sessionIndex = selectCachedSession(sess, *cached)
 		}
 	}
 	if config.TestMode && config.TestSession != "" {
@@ -2133,9 +2137,12 @@ func (m model) handleKeyInput(msg tea.KeyMsg) (model, tea.Cmd) {
 
 	case "enter":
 		if m.sessionDropdownOpen {
+			m.sessionDropdownOpen = false
+			if len(m.sessions) == 0 {
+				return m, nil
+			}
 			// Select current session from dropdown
 			session := m.sessions[m.sessionIndex]
-			m.sessionDropdownOpen = false
 			return m, func() tea.Msg { return sessionSelectedMsg(session) }
 		}
 

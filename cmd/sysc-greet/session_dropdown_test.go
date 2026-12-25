@@ -70,6 +70,18 @@ func TestSessionDropdownAcrossBorders(t *testing.T) {
 	}
 }
 
+func TestSessionDropdownWithoutSessions(t *testing.T) {
+	m := model{
+		config: Config{TestMode: true}, mode: ModeLogin,
+		usernameInput: textinput.New(), passwordInput: textinput.New(),
+	}
+	m, _ = m.handleKeyInput(tea.KeyPressMsg{Code: tea.KeyF2})
+	m, cmd := m.handleKeyInput(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if m.sessionDropdownOpen || cmd != nil {
+		t.Fatalf("dropdown open = %v, command = %v; Enter must only close the empty dropdown", m.sessionDropdownOpen, cmd != nil)
+	}
+}
+
 func TestFunctionKeyBindings(t *testing.T) {
 	for _, tt := range []struct {
 		key  rune
@@ -123,5 +135,22 @@ func TestTabFocusSwitchesSessionsWithArrowKeys(t *testing.T) {
 		if m.selectedSession == nil || m.selectedSession.Name != tt.want || m.sessionDropdownOpen {
 			t.Fatalf("selected session = %#v, dropdown open = %v; want %q with dropdown closed", m.selectedSession, m.sessionDropdownOpen, tt.want)
 		}
+	}
+}
+
+func TestSelectCachedSession(t *testing.T) {
+	available := []sessions.Session{
+		{Name: "Plasma", Exec: "startplasma-x11", Type: "X11"},
+		{Name: "Plasma", Exec: "startplasma-wayland", Type: "Wayland"},
+	}
+
+	selected, index := selectCachedSession(available, sessions.Session{Name: "Plasma", Exec: "old", Type: "Wayland"})
+	if selected != &available[1] || index != 1 {
+		t.Errorf("available session = %#v, %d; want %#v, 1", selected, index, available[1])
+	}
+
+	selected, index = selectCachedSession(available, sessions.Session{Name: "Hyprland (uwsm)", Exec: "uwsm start", Type: "Wayland"})
+	if selected != nil || index != 0 {
+		t.Errorf("unavailable session = %#v, %d; want nil, 0", selected, index)
 	}
 }
